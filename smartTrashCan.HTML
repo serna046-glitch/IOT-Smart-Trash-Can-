@@ -1,0 +1,625 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <title>Smart Trash Can — EE 1301</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f3ef;
+            --surface: #ffffff;
+            --surface2: #f0ede8;
+            --border: #e2ddd6;
+            --border2: #d0c9c0;
+            --text: #1a1a1a;
+            --text2: #5a5550;
+            --text3: #9a928a;
+            --blue: #2563a8;
+            --blue-light: #dbeafe;
+            --blue-mid: #93c5fd;
+            --black: #111111;
+            --green: #16a34a;
+            --red: #dc2626;
+            --amber: #d97706;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Source Serif 4', Georgia, serif;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .topbar {
+            background: var(--black);
+            color: white;
+            padding: 0.6rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+        }
+
+        .topbar-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--blue-mid);
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .topbar-spacer { flex: 1; }
+
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 2.5rem 3rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header-text h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--black);
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 0.3rem;
+        }
+
+        .header-text h1 em {
+            font-style: italic;
+            font-weight: 300;
+            color: var(--blue);
+        }
+
+        .header-meta {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text3);
+            letter-spacing: 0.05em;
+        }
+
+        .header-divider {
+            width: 1px;
+            height: 60px;
+            background: var(--border);
+            margin: 0 1rem;
+        }
+
+        .header-course {
+            font-size: 0.85rem;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .header-course strong {
+            display: block;
+            color: var(--text);
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        .status-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.1em;
+            color: var(--text3);
+            text-transform: uppercase;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            background: #dcfce7;
+            color: var(--green);
+            border: 1px solid #bbf7d0;
+        }
+
+        .status-pill.full {
+            background: #fee2e2;
+            color: var(--red);
+            border-color: #fecaca;
+        }
+
+        .status-pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: blink 2s infinite;
+        }
+
+        .card-body { padding: 2rem 1.5rem; }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .metric {
+            background: var(--surface);
+            padding: 1.5rem;
+        }
+
+        .metric-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.62rem;
+            letter-spacing: 0.1em;
+            color: var(--text3);
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+        }
+
+        .metric-value {
+            font-size: 2.4rem;
+            font-weight: 300;
+            color: var(--black);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-value.alert { color: var(--red); }
+
+        .metric-unit {
+            font-size: 1rem;
+            color: var(--text3);
+            margin-left: 0.2rem;
+        }
+
+        .fill-section { margin-bottom: 0; }
+
+        .fill-labels {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text3);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .fill-track {
+            height: 4px;
+            background: var(--surface2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .fill-bar {
+            height: 100%;
+            background: var(--blue);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.6s ease, background 0.3s ease;
+        }
+
+        .fill-bar.warning { background: var(--amber); }
+        .fill-bar.full { background: var(--red); }
+
+        .controls-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1px;
+            background: var(--border);
+        }
+
+        .ctrl-btn {
+            background: var(--surface);
+            border: none;
+            padding: 1.5rem 1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .ctrl-btn:hover { background: var(--surface2); }
+        .ctrl-btn:active { background: var(--border); }
+
+        .ctrl-btn-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            color: var(--text3);
+            text-transform: uppercase;
+        }
+
+        .ctrl-btn-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--black);
+        }
+
+        .ctrl-btn.primary .ctrl-btn-title { color: var(--blue); }
+        .ctrl-btn.danger .ctrl-btn-title { color: var(--red); }
+
+        .ctrl-btn-arrow {
+            font-size: 0.8rem;
+            color: var(--text3);
+            margin-top: auto;
+        }
+
+        .log-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .log-entries {
+            max-height: 160px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            gap: 1rem;
+            padding: 0.6rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+        }
+
+        .log-entry:last-child { border-bottom: none; }
+
+        .log-time { color: var(--text3); }
+        .log-msg { color: var(--text2); }
+        .log-msg.success { color: var(--green); }
+        .log-msg.error { color: var(--red); }
+        .log-msg.warning { color: var(--amber); }
+
+        .footer {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .footer-team {
+            font-size: 0.82rem;
+            color: var(--text2);
+            line-height: 1.7;
+        }
+
+        .footer-team strong {
+            display: block;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.62rem;
+            letter-spacing: 0.1em;
+            color: var(--text3);
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+        }
+
+        .footer-refresh {
+            text-align: right;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.62rem;
+            color: var(--text3);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .refresh-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--blue);
+            margin-top: 0.3rem;
+        }
+
+        .refresh-live-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--blue);
+            animation: blink 2s infinite;
+        }
+
+        .accent-top { border-top: 2px solid var(--blue); }
+    </style>
+</head>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" type="text/javascript" charset="utf-8"></script>
+
+<script>
+    var deviceID = "0a10aced202194944a0694c4";
+    var accessToken = "09adf7cf997518089f7e382699adb5324a9050b8";
+    var baseURL = "https://api.particle.io/v1/devices/";
+</script>
+
+<body>
+
+<div class="topbar">
+    <div class="topbar-dot"></div>
+    DEVICE: SERNA_P2 &nbsp;·&nbsp; EE 1301 FINAL PROJECT &nbsp;·&nbsp; PARTICLE PHOTON 2
+    <div class="topbar-spacer"></div>
+    AUTO-REFRESH 5s
+</div>
+
+<div class="header">
+    <div class="header-text">
+        <h1>Smart <em>Trash Can</em></h1>
+        <div class="header-meta">IOT MONITORING & CONTROL SYSTEM</div>
+    </div>
+
+    <div class="header-divider"></div>
+
+    <div class="header-course">
+        <strong>EE 1301 — Introduction to Computing Systems</strong>
+        Professor John Sartori &nbsp;·&nbsp; University of Minnesota
+        <br>
+        <span style="font-size:0.78rem; color: var(--text3); margin-top:0.3rem; display:block;">
+            Francisco Serna &nbsp;·&nbsp; Karim Abdel Samad &nbsp;·&nbsp; Omar Eshmawy &nbsp;·&nbsp; Emanuel Banderas-Infante &nbsp;·&nbsp; Suheyb Abdullahi
+        </span>
+    </div>
+</div>
+
+<div class="main">
+
+    <div class="status-card accent-top">
+        <div class="card-header">
+            <div class="card-title">System Status</div>
+            <div class="status-pill" id="statusPill">
+                <div class="status-pill-dot"></div>
+                <span id="statusLabel">NOT FULL</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-label">Current Weight</div>
+                    <div class="metric-value" id="weightValue">--<span class="metric-unit">g</span></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Threshold</div>
+                    <div class="metric-value">10<span class="metric-unit">g</span></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Fill Level</div>
+                    <div class="metric-value" id="fillPctLarge">--%</div>
+                </div>
+            </div>
+            <div class="fill-section">
+                <div class="fill-labels">
+                    <span>EMPTY</span>
+                    <span id="fillPct">0%</span>
+                    <span>FULL</span>
+                </div>
+                <div class="fill-track">
+                    <div class="fill-bar" id="fillBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-card accent-top">
+        <div class="card-header">
+            <div class="card-title">Controls</div>
+        </div>
+        <div class="controls-grid">
+            <button class="ctrl-btn primary" onclick="getStatus()">
+                <div class="ctrl-btn-label">Query</div>
+                <div class="ctrl-btn-title">Get Status</div>
+                <div class="ctrl-btn-arrow">→</div>
+            </button>
+            <button class="ctrl-btn" onclick="openLid()">
+                <div class="ctrl-btn-label">Actuate</div>
+                <div class="ctrl-btn-title">Open Lid</div>
+                <div class="ctrl-btn-arrow">→</div>
+            </button>
+            <button class="ctrl-btn danger" onclick="emptyTrash()">
+                <div class="ctrl-btn-label">Action</div>
+                <div class="ctrl-btn-title">Empty Trash</div>
+                <div class="ctrl-btn-arrow">→</div>
+            </button>
+        </div>
+    </div>
+
+    <div class="log-card accent-top">
+        <div class="card-header">
+            <div class="card-title">Event Log</div>
+        </div>
+        <div class="log-entries" id="logEntries">
+            <div class="log-entry">
+                <span class="log-time">--:--:--</span>
+                <span class="log-msg">Initialized. Awaiting data...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-team">
+            <strong>EE 1301 Final Project</strong>
+            University of Minnesota &nbsp;·&nbsp; Professor John Sartori
+        </div>
+        <div class="footer-refresh">
+            AUTO-REFRESH
+            <div class="refresh-live">
+                <div class="refresh-live-dot"></div>
+                LIVE · 5s
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+
+    function getTime() {
+        return new Date().toLocaleTimeString('en-US', { hour12: false });
+    }
+
+    function addLog(message, type) {
+        type = type || '';
+        var log = document.getElementById('logEntries');
+        var entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerHTML = '<span class="log-time">' + getTime() + '</span><span class="log-msg ' + type + '">' + message + '</span>';
+        log.insertBefore(entry, log.firstChild);
+        while (log.children.length > 20) {
+            log.removeChild(log.lastChild);
+        }
+    }
+
+    function updateUI(weight, status) {
+        var w = parseFloat(weight);
+        if (w < 0) w = 0;
+
+        document.getElementById('weightValue').innerHTML = w.toFixed(1) + '<span class="metric-unit">g</span>';
+
+        var pct = Math.min((w / 10) * 100, 100);
+        document.getElementById('fillBar').style.width = pct + '%';
+        document.getElementById('fillPct').innerText = pct.toFixed(0) + '%';
+        document.getElementById('fillPctLarge').innerText = pct.toFixed(0) + '%';
+
+        var fillBar = document.getElementById('fillBar');
+        if (pct >= 100) {
+            fillBar.className = 'fill-bar full';
+        } else if (pct >= 70) {
+            fillBar.className = 'fill-bar warning';
+        } else {
+            fillBar.className = 'fill-bar';
+        }
+
+        var isFull = status === 'Full';
+        document.getElementById('statusLabel').innerText = isFull ? 'FULL' : 'NOT FULL';
+        document.getElementById('statusPill').className = 'status-pill' + (isFull ? ' full' : '');
+        document.getElementById('weightValue').className = 'metric-value' + (isFull ? ' alert' : '');
+        document.getElementById('fillPctLarge').className = 'metric-value' + (isFull ? ' alert' : '');
+    }
+
+    function getStatus() {
+        addLog('Querying device status...');
+        $.ajax({
+            url: baseURL + deviceID + '/weight',
+            headers: { 'Authorization': 'Bearer ' + accessToken },
+            method: 'GET',
+            success: function(resp) {
+                var w = parseFloat(resp.result);
+                $.ajax({
+                    url: baseURL + deviceID + '/status',
+                    headers: { 'Authorization': 'Bearer ' + accessToken },
+                    method: 'GET',
+                    success: function(resp2) {
+                        updateUI(w, resp2.result);
+                        addLog('Weight: ' + w.toFixed(1) + 'g  ·  Status: ' + resp2.result, 'success');
+                    },
+                });
+            },
+        });
+    }
+
+    function emptyTrash() {
+        addLog('Sending empty command to device...', 'warning');
+        $.ajax({
+            url: baseURL + deviceID + '/emptyTrash',
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + accessToken },
+            data: { arg: 'empty' },
+            success: function(resp) {
+                addLog('Trash emptied successfully. System reset.', 'success');
+                updateUI(0, 'Not Full');
+            },
+        });
+    }
+
+    function openLid() {
+        addLog('Opening lid...', 'warning');
+        $.ajax({
+            url: baseURL + deviceID + '/openLid',
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + accessToken },
+            data: { arg: 'open' },
+            success: function(resp) {
+                addLog('Lid opened. Closes automatically in 2 seconds.', 'success');
+            },
+        });
+    }
+
+    function autoRefresh() {
+        $.ajax({
+            url: baseURL + deviceID + '/weight',
+            headers: { 'Authorization': 'Bearer ' + accessToken },
+            method: 'GET',
+            success: function(resp) {
+                var w = parseFloat(resp.result);
+                $.ajax({
+                    url: baseURL + deviceID + '/status',
+                    headers: { 'Authorization': 'Bearer ' + accessToken },
+                    method: 'GET',
+                    success: function(resp2) {
+                        updateUI(w, resp2.result);
+                    },
+                });
+            },
+        });
+    }
+
+    getStatus();
+    setInterval(autoRefresh, 5000);
+
+</script>
+
+</body>
+</html>
